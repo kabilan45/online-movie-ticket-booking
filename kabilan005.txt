@@ -1,0 +1,187 @@
+import java.util.*;
+
+class Booking {
+    String id, name, movie, timeSlot, seatType;
+    int ticketCount, total;
+
+    Booking(String id, String name, String movie, String timeSlot, String seatType, int ticketCount, int total) {
+        this.id = id;
+        this.name = name;
+        this.movie = movie;
+        this.timeSlot = timeSlot;
+        this.seatType = seatType;
+        this.ticketCount = ticketCount;
+        this.total = total;
+    }
+
+    public String toString() {
+        return id + " | " + name + " | " + movie + " | " + timeSlot + " | " + seatType + " x" + ticketCount + " | Rs." + total;
+    }
+}
+
+public class Main {
+    Scanner sc = new Scanner(System.in);
+    ArrayList<Booking> bookings = new ArrayList<>();
+
+    int normalSeats = 150;
+    int balconySeats = 100;
+
+    String[] movies = {
+        "The Lion King",
+        "Collie (18+)", 
+        "War 2 "
+    };
+
+    String[] timeSlots = {
+        "10 AM",
+        "1 PM",
+        "6 PM",
+        "9 PM"
+    };
+
+    void bookTicket() {
+        sc.nextLine(); // clear buffer
+        System.out.print("Enter your name: ");
+        String name = sc.nextLine();
+
+        // Select movie
+        System.out.println();
+        System.out.println("----Available Movies----");
+        for (int i = 0; i < movies.length; i++) {
+            System.out.println((i + 1) + ". " + movies[i]);
+        }
+        System.out.print("Choose a movie: ");
+        int movieChoice = sc.nextInt();
+        if (movieChoice < 1 || movieChoice > movies.length) {
+            System.out.println("Invalid movie choice!");
+            return;
+        }
+        String movie = movies[movieChoice - 1];
+
+        // Age check for 18+ movies
+        if (movie.contains("18+")) {
+            System.out.print("Enter your age: ");
+            int age = sc.nextInt();
+            if (age < 18) {
+                System.out.println("You must be 18+ to watch this movie.");
+                return;
+            }
+        }
+
+        // Select time slot
+        System.out.println();
+        System.out.println("----Available Time Slots----");
+        for (int i = 0; i < timeSlots.length; i++) {
+            System.out.println((i + 1) + ". " + timeSlots[i]);
+        }
+        System.out.print("Choose a time slot: ");
+        int timeChoice = sc.nextInt();
+        if (timeChoice < 1 || timeChoice > timeSlots.length) {
+            System.out.println("Invalid time slot!");
+            return;
+        }
+        String timeSlot = timeSlots[timeChoice - 1];
+
+        // Seat Types
+        System.out.println();
+        System.out.println("---Seat Types---\n1. Normal (Rs.120)\n2. Balcony (Rs.200)");
+        System.out.print("Choose seat type: ");
+        int seatChoice = sc.nextInt();
+        String seatType;
+        int price;
+
+        if (seatChoice == 1) {
+            seatType = "Normal";
+            price = 120;
+        } else if (seatChoice == 2) {
+            seatType = "Balcony";
+            price = 200;
+        } else {
+            System.out.println("Invalid seat type!");
+            return;
+        }
+
+        // Ticket count
+        System.out.println();
+        System.out.print("Enter number of tickets: ");
+        int count = sc.nextInt();
+
+        if (seatType.equals("Normal") && normalSeats >= count) {
+            normalSeats -= count;
+        } else if (seatType.equals("Balcony") && balconySeats >= count) {
+            balconySeats -= count;
+        } else {
+            System.out.println(" Not enough seats available!");
+            return;
+        }
+
+        int total = price * count;
+        String id = String.format("B%03d", bookings.size() + 1);
+
+        bookings.add(new Booking(id, name, movie, timeSlot, seatType, count, total));
+        System.out.println();
+        System.out.println(" Booking confirmed! ID: " + id + " | Total: Rs." + total);
+    }
+
+    void viewBookings() {
+        System.out.println();
+        if (bookings.isEmpty()) {
+            System.out.println("No bookings found.");
+            return;
+        }
+        System.out.println();
+        System.out.println("--- Bookings ---");
+        for (Booking b : bookings) {
+            System.out.println(b);
+        }
+    }
+
+    void cancelBooking() {
+        System.out.println();
+        if (bookings.isEmpty()) {
+            System.out.println("No bookings to cancel.");
+            return;
+        }
+        System.out.println();
+        System.out.print("Enter Booking ID to cancel: ");
+        String id = sc.next();
+
+        for (int i = 0; i < bookings.size(); i++) {
+            if (bookings.get(i).id.equals(id)) {
+                Booking b = bookings.remove(i);
+                if (b.seatType.equals("Normal")) normalSeats += b.ticketCount;
+                else balconySeats += b.ticketCount;
+                System.out.println(" Booking cancelled.");
+                return;
+            }
+        }
+        System.out.println(" Booking ID not found.");
+    }
+
+    public static void main(String[] args) {
+        Main mts = new Main();
+        Scanner sc = new Scanner(System.in);
+        mts.sc = sc; 
+
+        while (true) {
+            System.out.println("\n--- Menu ---");
+            System.out.println("1. Book Ticket");
+            System.out.println("2. Cancel Booking");
+            System.out.println("3. View Bookings");
+            System.out.println("4. Exit");
+            System.out.print("Enter choice: ");
+            int choice = sc.nextInt();
+
+            switch (choice) {
+                case 1 -> mts.bookTicket();
+                case 2 -> mts.cancelBooking();
+                case 3 -> mts.viewBookings();
+                case 4 -> {
+                    System.out.println("Goodbye!");
+                    return;
+                }
+                default -> System.out.println("Invalid choice!");
+            }
+        }
+    }
+}
